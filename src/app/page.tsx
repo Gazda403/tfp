@@ -1,234 +1,299 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Header } from '@/components/layout/Header';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { BranchHeader } from '@/components/dashboard/BranchHeader';
-import { TabNavigation, SectionTab } from '@/components/dashboard/TabNavigation';
-import { BranchReaderView } from '@/components/dashboard/BranchReaderView';
-import { SectionVault } from '@/components/dashboard/SectionVault';
-import { SectionTools } from '@/components/dashboard/SectionTools';
-import { AssetLibraryGrid } from '@/components/dashboard/AssetLibraryGrid';
-import { AssetDrawer } from '@/components/dashboard/AssetDrawer';
-import { HighTicketBanner } from '@/components/dashboard/HighTicketBanner';
-import { BookingModal } from '@/components/dashboard/BookingModal';
-import { RevenueCalculatorModal } from '@/components/dashboard/RevenueCalculatorModal';
-import { SearchModal } from '@/components/dashboard/SearchModal';
-import { AudioBriefingBar } from '@/components/dashboard/AudioBriefingBar';
-import { MindsetView } from '@/components/onboarding/MindsetView';
-import { VehiclesView } from '@/components/onboarding/VehiclesView';
-import { PLAYBOOK_BRANCHES } from '@/data/playbookData';
-import { getBranchPlaybook } from '@/data/branchPlaybooksData';
-import { ASSET_LIBRARY } from '@/data/assetLibraryData';
-import { Lesson } from '@/types/playbook';
-import { AssetItem } from '@/types/assetLibrary';
+import { Lock, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BlueprintTrackView } from '@/components/guide/BlueprintTrackView';
+import { GuideHeader } from '@/components/guide/GuideHeader';
+import { GuideLicenseGateModal } from '@/components/guide/GuideLicenseGateModal';
+import {
+  GuideSidebar,
+  type GuideSectionId,
+} from '@/components/guide/GuideSidebar';
+import { LaneMatrixOverview } from '@/components/guide/LaneMatrixOverview';
+import { OriginalLaneView } from '@/components/guide/OriginalLaneView';
+import { SurplusRoutingView } from '@/components/guide/SurplusRoutingView';
+import {
+  BLUEPRINT_TRACKS,
+  ORIGINAL_LANES,
+} from '@/data/xeloflowGuideData';
 
-export default function DashboardPage() {
-  // Default active view: Automatically route to "00: The Winner's Mindset" on initial launch
-  const [activeViewId, setActiveViewId] = useState<string>('onboarding-mindset');
-  const [activeBranchId, setActiveBranchId] = useState<string>('digital-products');
-  const [activeTab, setActiveTab] = useState<SectionTab>('playbook17');
+const TASKS_STORAGE_KEY = 'xeloflow_guide_tasks_v1';
+const THEME_STORAGE_KEY = 'xeloflow_guide_theme_v1';
+const GUIDE_UNLOCKED_STORAGE_KEY = 'xeloflow_guide_unlocked_v1';
+const GUIDE_LICENSE_STORAGE_KEY = 'xeloflow_guide_license_v1';
+
+export default function XeloFlowInteractiveGuidePage() {
+  const [activeSection, setActiveSection] = useState<GuideSectionId>('overview');
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>({});
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-  const [showAudioBar, setShowAudioBar] = useState(true);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [activeAsset, setActiveAsset] = useState<AssetItem | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isGateOpen, setIsGateOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('tfp_completed_tasks_v1');
+      const saved = window.localStorage.getItem(TASKS_STORAGE_KEY);
       if (saved) {
-        setCompletedTasks(JSON.parse(saved));
-      } else {
-        setCompletedTasks({ 'dp-s1-t1': true, 'dp-s1-t2': true });
+        const parsed = JSON.parse(saved) as Record<string, boolean>;
+        if (parsed && typeof parsed === 'object') setCompletedTasks(parsed);
       }
-    } catch (e) {
-      console.error(e);
+      const savedUnlocked = window.localStorage.getItem(GUIDE_UNLOCKED_STORAGE_KEY);
+      if (savedUnlocked === 'true') {
+        setIsUnlocked(true);
+      }
+      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark') {
+        setIsDark(true);
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch {
+      // Ignore malformed storage
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(completedTasks));
+    } catch {
+      // Ignore
+    }
+  }, [completedTasks, hydrated]);
+
   const handleToggleTask = (taskId: string) => {
-    setCompletedTasks((prev) => {
-      const next = { ...prev, [taskId]: !prev[taskId] };
-      try {
-        localStorage.setItem('tfp_completed_tasks_v1', JSON.stringify(next));
-      } catch (e) {
-        console.error(e);
+    setCompletedTasks((prev) => ({
+      ...prev,
+      [taskId]: !prev[taskId],
+    }));
+  };
+
+  const handleToggleTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.classList.add('dark');
+        window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        window.localStorage.setItem(THEME_STORAGE_KEY, 'light');
       }
       return next;
     });
   };
 
-  const handleSelectView = (viewId: string) => {
-    setActiveViewId(viewId);
-    if (viewId !== 'onboarding-mindset' && viewId !== 'onboarding-vehicles') {
-      setActiveBranchId(viewId);
+  const handleToggleDevUnlock = () => {
+    setIsUnlocked((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(GUIDE_UNLOCKED_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
+
+  const handleVerifyLicense = async (
+    rawKey: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const licenseKey = rawKey.trim();
+    if (!licenseKey) {
+      return { ok: false, error: 'Please enter your Gumroad license key.' };
     }
-    const mainEl = document.querySelector('main');
-    if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+
+    try {
+      const res = await fetch('/api/gumroad/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ licenseKey }),
+      });
+
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        verifiedAt?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        return {
+          ok: false,
+          error:
+            data.error ||
+            'License key not found for XeloFlow Income & Wealth Playbook.',
+        };
+      }
+
+      setIsUnlocked(true);
+      try {
+        window.localStorage.setItem(GUIDE_UNLOCKED_STORAGE_KEY, 'true');
+        window.localStorage.setItem(
+          GUIDE_LICENSE_STORAGE_KEY,
+          JSON.stringify({
+            key: licenseKey,
+            verifiedAt: data.verifiedAt || new Date().toISOString(),
+          })
+        );
+      } catch {
+        // Ignore
+      }
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        error:
+          'Could not reach Gumroad to verify your key. Check your internet connection and try again.',
+      };
+    }
   };
 
-  const activeBranch = PLAYBOOK_BRANCHES.find((b) => b.id === activeBranchId) || PLAYBOOK_BRANCHES[0];
-  const activeBranchPlaybook = getBranchPlaybook(activeBranchId);
-
-  // Dynamic task completion calculations
-  const allTasks = PLAYBOOK_BRANCHES.flatMap((b) => b.lessons.flatMap((l) => l.tasks));
-  const totalTasks = allTasks.length || 85;
-  const completedCount = allTasks.filter((t) => completedTasks[t.id]).length;
-
-  const handleSelectSearchResult = (branchId: string, tab: SectionTab) => {
-    setActiveBranchId(branchId);
-    setActiveViewId(branchId);
-    setActiveTab(tab || 'playbook17');
-    const mainEl = document.querySelector('main');
-    if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleSelectSection = (id: GuideSectionId) => {
+    setActiveSection(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const isOnboardingMindset = activeViewId === 'onboarding-mindset';
-  const isOnboardingVehicles = activeViewId === 'onboarding-vehicles';
-  const isBranchView = !isOnboardingMindset && !isOnboardingVehicles;
+  // Compute live task progress across all 16 Blueprint Modules + 4 Operator Lanes
+  const { totalTasks, completedCount, trackProgress } = useMemo(() => {
+    const progress: Record<string, { done: number; total: number }> = {};
+    let total = 0;
+    let done = 0;
+
+    for (const track of BLUEPRINT_TRACKS) {
+      const ids = track.modules.flatMap((m) => m.tasks.map((t) => t.id));
+      const trackDone = ids.filter((id) => completedTasks[id]).length;
+      progress[track.id] = { done: trackDone, total: ids.length };
+      total += ids.length;
+      done += trackDone;
+    }
+
+    for (const lane of ORIGINAL_LANES) {
+      const ids = lane.tasks.map((t) => t.id);
+      const laneDone = ids.filter((id) => completedTasks[id]).length;
+      progress[lane.id] = { done: laneDone, total: ids.length };
+      total += ids.length;
+      done += trackDoneOrZero(laneDone);
+    }
+
+    return { totalTasks: total, completedCount: done, trackProgress: progress };
+  }, [completedTasks]);
+
+  const activeBlueprintTrack = BLUEPRINT_TRACKS.find((t) => t.id === activeSection);
+  const activeOriginalLane = ORIGINAL_LANES.find((l) => l.id === activeSection);
+  const isLockedSection = activeSection !== 'overview' && !isUnlocked;
 
   return (
-    <div className="h-screen bg-[#08090E] text-zinc-100 flex flex-col font-sans selection:bg-[#D4F84C] selection:text-black overflow-hidden">
-      {/* Top Header */}
-      <Header
+    <div className="min-h-screen w-full overflow-x-clip pb-16">
+      <GuideHeader
         completedCount={completedCount}
         totalTasks={totalTasks}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenCalculator={() => setIsCalculatorOpen(true)}
-        onToggleAudio={() => {
-          setIsAudioPlaying(!isAudioPlaying);
-          setShowAudioBar(true);
-        }}
-        isAudioPlaying={isAudioPlaying}
-        onToggleMobileSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+        isDark={isDark}
+        isUnlocked={isUnlocked}
+        onOpenGate={() => setIsGateOpen(true)}
+        onToggleDevUnlock={handleToggleDevUnlock}
+        onToggleTheme={handleToggleTheme}
+        onToggleMobileMenu={() => setIsMobileMenuOpen((prev) => !prev)}
       />
 
-      {/* Main Layout Container */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto overflow-hidden">
-        {/* Left Sidebar Navigation (Restructured into Phase 0 & Phase 1) */}
-        <Sidebar
-          branches={PLAYBOOK_BRANCHES}
-          activeViewId={activeViewId}
-          onSelectView={handleSelectView}
-          completedTasks={completedTasks}
-          isOpenMobile={isMobileSidebarOpen}
-          onCloseMobile={() => setIsMobileSidebarOpen(false)}
+      <div className="mx-auto mt-5 flex w-full max-w-7xl items-start gap-6 px-3.5 sm:px-6">
+        <GuideSidebar
+          activeSection={activeSection}
+          onSelectSection={handleSelectSection}
+          isOpenMobile={isMobileMenuOpen}
+          onCloseMobile={() => setIsMobileMenuOpen(false)}
+          isUnlocked={isUnlocked}
+          trackProgress={trackProgress}
         />
 
-        {/* Main Content Workspace */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-8 pb-16 overflow-y-auto">
-          {/* ══════════════════════════════════════════════════════
-              VIEW A: ONBOARDING - THE WINNER'S MINDSET
-          ══════════════════════════════════════════════════════ */}
-          {isOnboardingMindset && (
-            <MindsetView
-              onProceedToStrategy={() => handleSelectView('onboarding-vehicles')}
-              onSelectBranch={(branchId) => handleSelectView(branchId)}
-            />
+        <main className="min-w-0 flex-1 space-y-6">
+          {activeSection === 'overview' && (
+            <LaneMatrixOverview onSelectSection={handleSelectSection} />
           )}
 
-          {/* ══════════════════════════════════════════════════════
-              VIEW B: ONBOARDING - WHY THESE 5 VEHICLES?
-          ══════════════════════════════════════════════════════ */}
-          {isOnboardingVehicles && (
-            <VehiclesView
-              onSelectBranch={(branchId) => handleSelectView(branchId)}
-              onBackToMindset={() => handleSelectView('onboarding-mindset')}
-            />
-          )}
+          {isLockedSection ? (
+            <section className="glass-bento relative overflow-hidden p-6 sm:p-8">
+              <div className="flex flex-col items-center justify-center py-10 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#141312] text-[#D4F268] shadow-lg">
+                  <Lock className="h-6 w-6" />
+                </span>
+                <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#D4F268] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#141312]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Gumroad License Required
+                </span>
+                <h2 className="font-display mt-3 text-2xl font-bold tracking-tight text-[#141312] dark:text-[#F6F3EE] sm:text-3xl">
+                  Unlock All 4 Tracks, Lanes A–D &amp; Calculators
+                </h2>
+                <p className="mt-2 max-w-md text-xs leading-relaxed text-[#5C5852] dark:text-[#B9B2A8] sm:text-sm">
+                  The Lane Matrix overview is free to preview. Enter your $39 Guide (or $49 Bundle) Gumroad license key to unlock every module, script vault, and interactive calculator.
+                </p>
 
-          {/* ══════════════════════════════════════════════════════
-              PHASE 1: 5 CORE PROFIT ENGINE VIEWS
-          ══════════════════════════════════════════════════════ */}
-          {isBranchView && (
+                <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsGateOpen(true)}
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#141312] px-6 text-xs font-bold text-[#D4F268] shadow-md transition hover:bg-[#2A2826] active:scale-95 dark:bg-[#D4F268] dark:text-[#141312]"
+                  >
+                    <Lock className="h-4 w-4" />
+                    <span>Enter License Key or Buy ($39)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection('overview')}
+                    className="inline-flex min-h-[46px] items-center rounded-full border border-black/12 bg-white px-5 text-xs font-bold text-[#141312] transition hover:bg-black/5 dark:border-white/15 dark:bg-white/10 dark:text-white"
+                  >
+                    Back to Free Lane Matrix
+                  </button>
+                </div>
+              </div>
+            </section>
+          ) : (
             <>
-              {/* Audio Briefing Bar */}
-              {showAudioBar && (
-                <AudioBriefingBar
-                  branch={activeBranch}
-                  isPlaying={isAudioPlaying}
-                  onTogglePlay={() => setIsAudioPlaying(!isAudioPlaying)}
-                  onClose={() => setShowAudioBar(false)}
+              {activeBlueprintTrack && (
+                <BlueprintTrackView
+                  track={activeBlueprintTrack}
+                  completedTasks={completedTasks}
+                  onToggleTask={handleToggleTask}
+                  onSelectSection={handleSelectSection}
                 />
               )}
 
-              {/* 1. Branch Header Hero */}
-              <BranchHeader branch={activeBranch} />
+              {activeOriginalLane && (
+                <OriginalLaneView
+                  lane={activeOriginalLane}
+                  completedTasks={completedTasks}
+                  onToggleTask={handleToggleTask}
+                  onSelectSection={handleSelectSection}
+                />
+              )}
 
-              {/* 2. 4-Tab Navigation */}
-              <TabNavigation
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                vaultCount={activeBranch.vault.length}
-                toolsCount={activeBranch.tools.length}
-                assetsCount={ASSET_LIBRARY.length}
-              />
-
-              {/* 3. Dynamic Section Content */}
-              <div>
-                {/* 17-Page Exhaustive Master Playbook Reader */}
-                {activeTab === 'playbook17' && (
-                  <BranchReaderView
-                    branchData={activeBranchPlaybook}
-                    completedTasks={completedTasks}
-                    onToggleTask={handleToggleTask}
-                    onOpenBooking={() => setIsBookingOpen(true)}
-                  />
-                )}
-
-                {/* Plug-and-Play Vault */}
-                {activeTab === 'vault' && <SectionVault vaultItems={activeBranch.vault} />}
-
-                {/* Executable Assets */}
-                {activeTab === 'assets' && (
-                  <AssetLibraryGrid
-                    assets={ASSET_LIBRARY}
-                    onSelectAsset={(asset) => setActiveAsset(asset)}
-                  />
-                )}
-
-                {/* Tools & Stack */}
-                {activeTab === 'tools' && <SectionTools tools={activeBranch.tools} />}
-              </div>
-
-              {/* 4. High-Ticket Banner */}
-              <HighTicketBanner
-                onOpenBooking={() => setIsBookingOpen(true)}
-                branchName={activeBranch.name}
-              />
+              {activeSection === 'tools-routing' && <SurplusRoutingView />}
             </>
           )}
+
+          <footer className="flex flex-col items-center justify-between gap-2 border-t border-black/8 pt-5 text-center text-xs text-[#8A847C] dark:border-white/10 sm:flex-row sm:text-left">
+            <p>
+              <strong className="font-display text-[#141312] dark:text-[#F6F3EE]">
+                XeloFlow Income &amp; Wealth Playbook
+              </strong>{' '}
+              — $39 Interactive Guide
+            </p>
+            <p>Progress saved locally on your device · Zero server tracking</p>
+          </footer>
         </main>
       </div>
 
-      {/* ── Modals & Drawers ────────────────────────────── */}
-      <AssetDrawer
-        asset={activeAsset}
-        onClose={() => setActiveAsset(null)}
-      />
-
-      <BookingModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        branchName={activeBranch.name}
-      />
-
-      <RevenueCalculatorModal
-        isOpen={isCalculatorOpen}
-        onClose={() => setIsCalculatorOpen(false)}
-        defaultBranchId={activeBranchId}
-      />
-
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        branches={PLAYBOOK_BRANCHES}
-        onSelectResult={handleSelectSearchResult}
+      <GuideLicenseGateModal
+        isOpen={isGateOpen}
+        onVerifyLicense={handleVerifyLicense}
+        onClose={() => setIsGateOpen(false)}
       />
     </div>
   );
+}
+
+function trackDoneOrZero(n: number): number {
+  return Number.isFinite(n) ? n : 0;
 }
