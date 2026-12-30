@@ -57,7 +57,7 @@ export interface VaultScript {
 }
 
 export const XELOFLOW_APP_URL =
-  process.env.NEXT_PUBLIC_XELOFLOW_APP_URL || 'http://localhost:3000';
+  process.env.NEXT_PUBLIC_XELOFLOW_APP_URL || 'https://www.xeloflow.com';
 
 export const LANE_MATRIX: LaneMatrixRow[] = [
   {
