@@ -7,6 +7,20 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "frame-ancestors 'self' https://www.xeloflow.com https://xeloflow.com http://localhost:*",
+          },
+        ],
+      },
+    ];
+  },
   turbopack: {
     root: path.resolve(__dirname),
     rules: {

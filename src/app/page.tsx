@@ -41,6 +41,48 @@ export default function XeloFlowInteractiveGuidePage() {
       const savedUnlocked = window.localStorage.getItem(GUIDE_UNLOCKED_STORAGE_KEY);
       if (savedUnlocked === 'true') {
         setIsUnlocked(true);
+      } else {
+        const hash = window.location.hash;
+        const hashKeyMatch = hash.match(/(?:^#|&)xeloflow_key=([^&]+)/);
+        if (hashKeyMatch?.[1]) {
+          const handoffKey = decodeURIComponent(hashKeyMatch[1]).trim();
+          window.history.replaceState(
+            null,
+            '',
+            window.location.pathname + window.location.search
+          );
+          if (handoffKey) {
+            void fetch('/api/gumroad/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ licenseKey: handoffKey }),
+            })
+              .then(async (res) => {
+                const data = (await res.json()) as {
+                  ok?: boolean;
+                  verifiedAt?: string;
+                };
+                if (res.ok && data.ok) {
+                  setIsUnlocked(true);
+                  try {
+                    window.localStorage.setItem(GUIDE_UNLOCKED_STORAGE_KEY, 'true');
+                    window.localStorage.setItem(
+                      GUIDE_LICENSE_STORAGE_KEY,
+                      JSON.stringify({
+                        key: handoffKey,
+                        verifiedAt: data.verifiedAt || new Date().toISOString(),
+                      })
+                    );
+                  } catch {
+                    // Ignore
+                  }
+                }
+              })
+              .catch(() => {
+                // Keep manual unlock gate if offline
+              });
+          }
+        }
       }
       const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (savedTheme === 'dark') {
