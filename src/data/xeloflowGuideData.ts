@@ -8,6 +8,13 @@ export interface BlueprintModule {
   number: string;
   title: string;
   summary: string;
+  deepExplanation: string[];
+  workedExample: {
+    label: string;
+    breakdown: string[];
+  };
+  howToExecute: string[];
+  watchOutFor: string;
   operatorMath: string;
   syncTarget: string;
   tasks: GuideTask[];
@@ -18,7 +25,12 @@ export interface BlueprintTrack {
   code: string;
   title: string;
   goal: string;
+  whyThisMatters: string;
   targetOutcome: string;
+  recommendedLanes: Array<{
+    id: 'lane-a' | 'lane-b' | 'lane-c' | 'lane-d';
+    label: string;
+  }>;
   modules: BlueprintModule[];
 }
 
@@ -154,7 +166,13 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
     code: 'Track 01',
     title: 'The Math of Money & Earning Power',
     goal: 'Show why cutting expenses has a hard floor, and lock in exact baseline math before chasing extra income.',
+    whyThisMatters:
+      'Most people try to out-earn chaotic spending or try to budget their way out of an income ceiling. Neither works alone. Track 01 connects both sides: plug leaks first inside XeloFlow (Defense), know your true after-tax hourly floor so you stop working for pennies, understand why 22% APR debt beats almost any risky "side bet", and lock one measurable 90-day cash target.',
     targetOutcome: 'Baseline + 90-Day Target Locked',
+    recommendedLanes: [
+      { id: 'lane-b', label: 'Explore Services (Fastest Cash)' },
+      { id: 'lane-a', label: 'Explore Digital Products' },
+    ],
     modules: [
       {
         id: 't1-m1',
@@ -162,6 +180,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'The Two Levers (Defense vs. Offense)',
         summary:
           'Cutting subscriptions usually caps out around $100–$200/mo. Adding +$500/mo in net side income accelerates debt payoff by years—especially when paired with zero-leak paycheck splits.',
+        deepExplanation: [
+          'Defense (spending control) is mandatory because without a floor, extra income evaporates into dining out, impulse upgrades, and forgotten subscriptions. Every $100/mo saved is tax-free cash immediately.',
+          'However, Defense has a mathematical limit: you cannot cut rent, groceries, and utilities below survival cost. Offense (new income) has no fixed ceiling—adding just +$500/mo after taxes often cuts 18 to 30 months off a typical debt payoff timeline.',
+        ],
+        workedExample: {
+          label: 'Example: $6,500 Total Debt at 20% Avg APR',
+          breakdown: [
+            'Minimums only (~$195/mo): ~49 months to debt-free (~$3,050 interest paid).',
+            'Defense only (cut $130/mo subs): ~26 months to debt-free (~$1,520 interest).',
+            'Defense ($130) + Offense (+$500/mo): ~11 months to debt-free (~$640 interest) — saves 3+ years & ~$2,400.',
+          ],
+        },
+        howToExecute: [
+          'Open XeloFlow Cockpit → click "Toggle All Subs Off (30-Day Reset)" to see your exact Defense cash boost.',
+          'Open the Debt Simulator → tap the +$500 chip to record your combined payoff speed.',
+          'Treat Defense savings as permanent baseline; keep Offense surplus strictly separate from living bills.',
+        ],
+        watchOutFor:
+          'Focusing 100% on side hustles while your checking account leaks $200/mo to unused apps and impulse buys—you end up working weekends just to stay flat.',
         operatorMath:
           'Defense ($130/mo sub cuts) + Offense (+$500/mo extra) = $630/mo principal acceleration.',
         syncTarget: 'XeloFlow Debt Simulator (+$500 chip)',
@@ -176,6 +213,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Real Hourly Rate (After-Tax Reality)',
         summary:
           'Gross pay lies. Subtract income/self-employment taxes, commute time, software, and unpaid admin hours so you never accept a $12/hr side hustle disguised as "$30/hr."',
+        deepExplanation: [
+          'People compare a "$40/hr freelance gig" against a "$28/hr paycheck" and assume the gig pays more. Often it doesn’t—once you account for unpaid outreach, client messaging, revisions, software subscriptions, payment fees, and 20–30% self-employment tax.',
+          'Calculating your Real Hourly Rate protects your calendar and prevents burnout. It is also the exact baseline behind XeloFlow’s "Hours of Life Worked" metric in the Impulse Pause Check.',
+        ],
+        workedExample: {
+          label: 'Example: $400 Side Project Over a Weekend',
+          breakdown: [
+            'Gross invoice: $400 − 3% payment fee ($12) − 25% tax hold ($97) − tool cost ($15) = $276 net cash.',
+            'Total hours: 2h prospecting/messages + 6h building + 2h revisions = 10 real hours.',
+            'True After-Tax Hourly = $276 ÷ 10 hrs = $27.60/hr (vs $400 ÷ 6 build hrs = fake "$66/hr").',
+          ],
+        },
+        howToExecute: [
+          'Take your normal monthly take-home pay ÷ (paid work hours + unpaid commute/prep hours) = True Job Hourly.',
+          'Set a minimum side-work floor of 1.25× your True Job Hourly (after subtracting 25% tax & fees).',
+          'To hit a higher real hourly rate, replace hourly billing with repeatable fixed-scope packages (Track 02).',
+        ],
+        watchOutFor:
+          'Taking low-paying gig apps or open-ended Fiverr/Upwork hourly contracts where 3 hours of messaging reduces your net pay below minimum wage.',
         operatorMath:
           'Real Hourly = (Gross Payout − Taxes − Tools − Fees) ÷ (Delivery Hours + Admin/Sales Hours).',
         syncTarget: 'Impulse Pause Check (Hours of Life)',
@@ -190,6 +246,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'The APR vs. Compounding Trap',
         summary:
           'Paying off a 22% APR credit card delivers a guaranteed 22% after-tax return. Almost no side investment or trading strategy beats a guaranteed 22% return without taking severe risk.',
+        deepExplanation: [
+          'Beginners often put spare $500 payouts into volatile stocks, crypto, or risky e-com ads while carrying a 22–28% APR credit card balance. Mathematically, that is borrowing money at 23% guaranteed cost to chase uncertain returns.',
+          'Every extra dollar sent to a 22.99% APR balance immediately eliminates 22.99% of compounding interest drag with zero market risk and zero capital-gains taxes owed.',
+        ],
+        workedExample: {
+          label: 'Example: Where Should Your Extra $1,000 Go First?',
+          breakdown: [
+            'Stock index fund long-term avg: ~8–10% nominal/yr (volatile, taxed on gains).',
+            'Pay down a 22.99% APR credit card: +22.99% guaranteed risk-free return every year (~$230/yr saved per $1,000).',
+            'Takeaway: Crush all >10–12% APR consumer debt in Avalanche mode BEFORE funding speculative trades.',
+          ],
+        },
+        howToExecute: [
+          'List every debt inside XeloFlow Debt Simulator and switch to Avalanche mode (highest APR first).',
+          'Check the Minimum-Trap note to see how much of your monthly minimum currently dies to pure interest.',
+          'Pause high-risk trading or heavy ad spend until >12% APR credit cards are paid off (or strictly funded from small separate profits).',
+        ],
+        watchOutFor:
+          'Rationalizing "I’ll keep my credit card debt and flip my paycheck in trading to pay it off faster"—the fastest route to doubling your debt.',
         operatorMath:
           '$1,000 toward a 22.99% APR card saves ~$230/yr guaranteed vs. uncertain market swings.',
         syncTarget: 'Debt Minimum-Trap Warning',
@@ -204,6 +279,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Setting Your 90-Day Number',
         summary:
           'Replace vague "financial freedom" goals with one concrete 90-day math target tied directly to a debt or emergency milestone.',
+        deepExplanation: [
+          '"Make more money" never changes daily behavior because there is no finish line or feedback loop. A 90-day sprint works because it is long enough to build momentum (12 weeks) and short enough that every single week counts.',
+          'Your 90-day number should tie directly to a real outcome inside XeloFlow: wiping out one specific card, building a 1-month emergency runway, or funding a sinking fund.',
+        ],
+        workedExample: {
+          label: 'Example: 90-Day Sprint Target Breakdown',
+          breakdown: [
+            'Target: Net +$500/mo extra after taxes = +$1,500 over 90 days.',
+            'Path via Services (Track B): Just 2 × $350 weekend client fixes/month (~$525 net after taxes/fees).',
+            'Result inside XeloFlow: Clears a $1,200 card balance + adds $300 to Emergency Buffer.',
+          ],
+        },
+        howToExecute: [
+          'Pick ONE realistic monthly net target ($300, $500, or $1,000/mo) for the next 90 days.',
+          'Save a new snapshot in XeloFlow’s Scenario Bar named "90-Day Sprint" with that extra debt/savings push.',
+          'Pick ONE lane from the Lane Matrix (start with Track B for speed or Track A for low-COGS assets).',
+        ],
+        watchOutFor:
+          'Setting a fantasy "$10,000/mo in 30 days" goal, missing it in week 2, and quitting before your first $350 payout.',
         operatorMath:
           'Example Target: +$400/mo net × 3 months = $1,200 principal wiped out by Day 90.',
         syncTarget: 'Local Scenario: Side-Hustle Boost',
@@ -219,7 +313,12 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
     code: 'Track 02',
     title: 'First Extra $500/mo (Skill & Service Income)',
     goal: 'Fast, zero-inventory cashflow using skills you already have or can package over one weekend.',
+    whyThisMatters:
+      'If you need cash in the next 14–30 days to kill a high-APR card or build an emergency buffer, services beat every other lane. There is zero inventory cost, zero ad spend risk, and no waiting months for an algorithm—you trade a focused weekend fix for direct cash.',
     targetOutcome: '2 Clients × $250 = +$500/mo',
+    recommendedLanes: [
+      { id: 'lane-b', label: 'Deep Dive: Track B Services & Local Pitches' },
+    ],
     modules: [
       {
         id: 't2-m1',
@@ -227,6 +326,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'The Skill Audit Matrix',
         summary:
           'Filter your marketable skills across 3 columns: (1) What you get paid to do at work, (2) What friends ask you to fix, (3) What saves a local business 3+ hours/week.',
+        deepExplanation: [
+          'Most people think they have "no monetizable skills" because they look for trendy buzzwords instead of everyday business friction. Small clinics, contractors, salons, and solo founders gladly pay $250–$500 to stop wrestling with broken websites, messy spreadsheets, manual booking links, or cluttered menus.',
+          'You do NOT need to invent a brand-new skill from scratch. You want the highest overlap between what you already finish fast and what saves a business owner time or captures missed leads.',
+        ],
+        workedExample: {
+          label: 'Example: High-Demand Weekend Micro-Skills',
+          breakdown: [
+            'Admin/Ops background → Clean up Google Sheets inventory/quoting calculator + Zapier/form notifications ($250–$400).',
+            'Tech/Design comfort → Mobile booking bar & speed redesign for a local clinic or contractor ($350–$1,000).',
+            'Video/Social comfort → Cut 8 vertical Reels/TikToks from raw phone footage with captions ($250–$450).',
+          ],
+        },
+        howToExecute: [
+          'Write 3 columns on paper: Paid Work Tasks / What Friends Ask Me For / Local Business Time-Wasters.',
+          'Pick ONE intersection you can deliver reliably inside 48–72 hours without learning a new software stack.',
+          'Validate it by checking if local businesses near you have an obvious version of that exact mess today.',
+        ],
+        watchOutFor:
+          'Spending 4 months watching tutorials to learn a brand-new complex skill before pitching a single real person.',
         operatorMath:
           'Pick ONE intersection only. Zero coding needed—spreadsheet cleanup, booking pages, video cuts, or local GBP/landing updates all work.',
         syncTarget: 'Lane Matrix (Pick 1–2)',
@@ -241,6 +359,24 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Packaging a Fixed-Scope Offer',
         summary:
           'Vague freelancing ("I can help with marketing/admin") dies on arrival. Package a $150–$500 fixed-scope deliverable with a 5-day turnaround and hard boundaries.',
+        deepExplanation: [
+          'When you say "I do freelance design at $35/hr," the buyer feels risk: they don’t know if it will take 5 hours or 30 hours, and they think they have to manage you. A productized sprint removes all ambiguity.',
+          'Stating exact deliverables, exact flat price, exact turnaround (e.g., 72 hours), and exact revision cap (1 round) positions you as a specialist—and protects your after-tax hourly rate.',
+        ],
+        workedExample: {
+          label: 'Example: Vague Pitch vs. Fixed-Scope Offer',
+          breakdown: [
+            'Weak: "Hey, let me know if you need any website or Excel help, I charge $40/hr." (Zero replies.)',
+            'Strong: "72-Hour Mobile Booking & Speed Overhaul for Local Dental Clinics — Click-to-call bar, fixed appointment form & sub-1s load speed for a flat $350 (1 revision included, 50% deposit)."',
+          ],
+        },
+        howToExecute: [
+          'Write your 1-sentence package: "I deliver [Specific Outcome] for [Specific Business Type] in [72 Hours / 5 Days] for a flat $[Price]."',
+          'List exactly 3 bullets of what IS included and 2 bullets of what is NOT included.',
+          'Require 50% deposit before starting (or 100% upfront for packages under $300).',
+        ],
+        watchOutFor:
+          'Saying "sure, happy to tweak that too!" five times without a written revision limit—turning a $350 sprint into 25 hours of unpaid work.',
         operatorMath:
           'Fixed Scope = 1 Deliverable + 1 Revision Round + 48–72h Delivery = Predictable $50–$100/hr effective rate.',
         syncTarget: 'Income Goal Reverse-Calculator',
@@ -255,6 +391,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Low-Friction Outreach (No Spam)',
         summary:
           'Skip 500-word cold emails. Use 3 human formats: Warm Network Text, Local Business Value DM/Email, and a 60-second Live Concept Demo showing the fix upfront.',
+        deepExplanation: [
+          'Almost every local owner gets 20 automated "Dear Sir/Madam, I saw your website isn’t ranking on Google" spam emails every morning. Sending another generic pitch gets deleted in 1 second.',
+          'Instead, invert the interaction: spend 15 minutes making a tiny, specific before/after preview (a screenshot mockup, cleaned sample sheet, or 60-second Loom audit) and ask a zero-pressure question. Showing the actual work proves competence instantly.',
+        ],
+        workedExample: {
+          label: 'Example: Weekly Outreach Math That Hits +$500/mo',
+          breakdown: [
+            'Target: 5 warm network texts + 5 tailored local visual audits per week = 40 touches/month.',
+            '15–20% reply rate = ~6–8 real conversations/month.',
+            'Even closing 2 out of 7 conversations at $350 = $700 gross (~$525 net after taxes & fees).',
+          ],
+        },
+        howToExecute: [
+          'Pick 5 local businesses on Google Maps with great reviews (20+) but obvious mobile/booking friction.',
+          'Create ONE fast mockup screenshot or 60-second Loom pointing directly at the leak and showing the fix.',
+          'Send a 4-sentence message from the Script Vault, then send ONE polite 4-day follow-up bump—never harass.',
+        ],
+        watchOutFor:
+          'Sending 200 copy-paste templates with zero customization and concluding "cold outreach doesn’t work".',
         operatorMath:
           'Rule: Send 10 tailored messages/week → 1 polite bump 4 days later → move on cleanly.',
         syncTarget: 'Script Vault (Below)',
@@ -269,6 +424,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Pricing & Reality-Check Math',
         summary:
           'Never celebrate gross invoice revenue. Subtract payment processing (~3%), software tools, and 20–25% tax set-aside before transferring surplus to your bills or debt.',
+        deepExplanation: [
+          'The #1 surprise for new freelancers is getting hit with a tax bill next spring on side income they already spent on debt or groceries. Unlike W-2 paychecks, client payments arrive gross with zero tax withheld.',
+          'Build a non-negotiable habit on day 1: treat 72–75% of every payout as your real spendable/debt-payoff cash, and lock the remaining 25–28% inside a tax sinking vault immediately.',
+        ],
+        workedExample: {
+          label: 'Example: Routing a $500 Client Payment',
+          breakdown: [
+            'Gross received via Stripe/bank invoice: $500.',
+            'Payment fee (~3%): -$15 | Monthly software share: -$10 → Pre-tax net: $475.',
+            'Tax Reserve (25% of net): -$119 → True Take-Home Surplus: $356 routed to XeloFlow.',
+          ],
+        },
+        howToExecute: [
+          'Plug your expected side income into XeloFlow Pro Tool #3 (Raise / Freelance Reality Check).',
+          'Open a dedicated high-yield savings pocket labeled "Tax Vault" and automate 25% of every deposit into it.',
+          'Track net profit (not gross invoice totals) when updating your 90-day goal.',
+        ],
+        watchOutFor:
+          'Using 100% of gross side revenue to pay off cards or buy gear, then scrambling for cash when quarterly or annual taxes arrive.',
         operatorMath:
           '$500 gross − $15 card fees − $110 tax reserve = $375 true spendable/debt-crushing cash.',
         syncTarget: 'XeloFlow Raise / Freelance Tool #3',
@@ -283,15 +457,39 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
     id: 'track-03',
     code: 'Track 03',
     title: 'Micro-Assets & Digital Products (Build Once)',
-    goal: 'Move from trading hours to repeatable $15–$49 digital assets with near-zero COGS.',
-    targetOutcome: '20 Sales × $25 = +$500/mo',
+    goal: 'Move from trading hours to repeatable $15–$59 digital assets with near-zero COGS.',
+    whyThisMatters:
+      'Services pay fast, while digital micro-assets build asymmetric leverage: you build a calculator, template, or 20-page visual manual once over a weekend, and every marginal copy costs $0 to fulfill. Pair a free utility with tight paid tiers ($24 / $39 / $59) so buyers self-serve 24/7.',
+    targetOutcome: '20 Sales × $39 = +$780/mo Gross',
+    recommendedLanes: [
+      { id: 'lane-a', label: 'Deep Dive: Track A Digital Products' },
+      { id: 'lane-c', label: 'Compare: Track C E-Commerce Ops' },
+    ],
     modules: [
       {
         id: 't3-m1',
         number: '09',
         title: 'Problem-First Validation',
         summary:
-          'Nobody wants another 10-hour video course. Buyers pay $19–$39 for speed: narrow templates, calculators, playbooks, and checklists that solve one annoying problem in 15 minutes.',
+          'Nobody wants another 10-hour video course. Buyers pay $19–$49 for speed: narrow templates, calculators, playbooks, and checklists that solve one annoying problem in 15 minutes.',
+        deepExplanation: [
+          'Broad information is free on YouTube and ChatGPT. What people still pay for gladly is structured execution: "Don’t make me watch 8 hours of theory—give me the exact spreadsheet, negotiation script, or interactive calculator I can run in 5 minutes."',
+          'Start with the pain point people already admit they struggle with on Reddit, TikTok comments, and niche forums—especially problems tied to saving money, saving hours, or avoiding expensive mistakes.',
+        ],
+        workedExample: {
+          label: 'Example: Weak Course vs. High-Margin Micro-Asset',
+          breakdown: [
+            'Weak: "Complete Personal Finance Masterclass" ($199, 12 videos) — vague, high friction, low completion.',
+            'Strong: "SafeSplit Paycheck Cockpit (Free) + $24 20-Page Bill-Kill Scripts PDF + $39 Interactive Playbook" — solves exact payday/debt stress in 10 minutes.',
+          ],
+        },
+        howToExecute: [
+          'Browse 3 communities (Reddit, X, TikTok comments) and collect 10 exact phrases starting with "How do I...", "Does anyone have a template for...", or "I hate how..."',
+          'Check Gumroad/Etsy for 3 existing paid products solving similar pain at $19–$59 with verified buyer ratings.',
+          'Define ONE specific artifact (PDF manual, Notion/Sheet OS, or license-gated web tool) you can build in <15 hours.',
+        ],
+        watchOutFor:
+          'Inventing a problem nobody searches for or spending months creating 40 video lessons before testing interest.',
         operatorMath:
           'If a spreadsheet or manual saves someone 3 hours or prevents a $200 mistake, $24–$39 is an instant yes.',
         syncTarget: 'Gumroad Checkout Architecture',
@@ -306,6 +504,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'The 48-Hour Prototype Rule',
         summary:
           'Do not spend 6 weeks polishing before testing demand. Ship a crisp 1-page landing preview or free lead magnet in 48 hours and see if real strangers click or ask for it.',
+        deepExplanation: [
+          'Perfectionism is the #1 hidden killer of digital creators. You don’t know what headline, visual mockup, or pricing tier buyers respond to until your offer touches live eyeballs.',
+          'Building v1 in one focused weekend lets you show real screens in short videos immediately. Buyer questions and objections then tell you exactly what to add in v1.1.',
+        ],
+        workedExample: {
+          label: 'Example: 48-Hour Smoke Test Weekend',
+          breakdown: [
+            'Friday evening (2h): Draft 1-page problem promise, 3 concrete bullets, and locked price ($24 or $39).',
+            'Saturday (6h): Assemble clean PDF manual or Notion/web tool + 2 crisp UI screenshots/mockups.',
+            'Sunday (2h): Connect Gumroad checkout + record two 20-second demo clips showing the real output.',
+          ],
+        },
+        howToExecute: [
+          'Timebox v1 build strictly to 1 weekend (10–14 hours max). Cut every "nice-to-have" bonus until v1 makes 5 sales.',
+          'Use clean visual mockups showing actual tables, calculators, or pages—not blurry cover art.',
+          'Measure real clicks from 3 short demos before deciding whether to expand or pivot the angle.',
+        ],
+        watchOutFor:
+          'Spending 4 weeks redesigning logos, fonts, and custom auth systems for a $29 template nobody has seen yet.',
         operatorMath:
           'Target Signal: 20+ organic clicks or 10+ downloads/replies before building the expanded bundle.',
         syncTarget: 'Reverse-Calculator ($24/$39 tiers)',
@@ -319,9 +536,28 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         number: '11',
         title: 'Pricing & Checkout Math',
         summary:
-          'Understand unit economics: Merchant-of-Record checkout (Gumroad ~10% + processing) handles global VAT/taxes automatically. Focus on a clean 3-rung ladder: $24 Guide → $39 Interactive OS → $49 Bundle.',
+          'Understand unit economics: Merchant-of-Record checkout (Gumroad ~10% + processing) handles global VAT/taxes automatically. Focus on a clean 3-rung ladder: $24 Guide → $39 Interactive OS → $59 Bundle.',
+        deepExplanation: [
+          'Selling directly with raw Stripe often sticks solo creators with international VAT/GST paperwork across dozens of countries. A Merchant of Record like Gumroad handles global tax remittance automatically for ~10% + processing, keeping your ops footprint near zero.',
+          'Never use vague price ranges ("$19–$29") in marketing copy, and always give buyers a clear Bundle anchor ($59) so 20–30% of buyers upgrade for more margin with zero extra traffic.',
+        ],
+        workedExample: {
+          label: 'Example: 20 Monthly Sales Mix ($24 / $39 / $59)',
+          breakdown: [
+            '8 × $24 PDF Playbook ($192) + 8 × $39 Interactive Guide ($312) + 4 × $59 Complete Bundle ($236) = $740 gross.',
+            'Less ~10% Gumroad/card fees (~$74) = ~$666 net pre-tax.',
+            'Less 25% tax set-aside ($166) = $500 pure debt-crushing profit from just 20 customers/mo.',
+          ],
+        },
+        howToExecute: [
+          'Use locked exact prices on every card and thumbnail ($24, $29, $39, $59).',
+          'Enable unique Gumroad license keys per sale for web/interactive products so sharing links stays controlled.',
+          'Add an easy bundle option combining your PDF + Interactive tool + Pro utilities for high AOV.',
+        ],
+        watchOutFor:
+          'Paying for cold Meta/TikTok ads to send traffic to a single $19 product—ad CPCs usually eat 100% of the margin under a $50+ AOV.',
         operatorMath:
-          '20 sales at $39 = $780 gross → ~$685 after MOR fees → ~$515 after 25% tax set-aside.',
+          '20 sales across a $24/$39/$59 ladder averages ~$37/order = ~$740 gross → ~$500 net after fees & tax reserve.',
         syncTarget: 'XeloFlow Funnel Stack',
         tasks: [
           { id: 'm11-t1', label: 'Set locked prices (no vague ranges like "$19–$29") on every checkout CTA.' },
@@ -334,6 +570,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Distribution Without Going Viral',
         summary:
           'You do not need 100k followers or daily burnout. Run one sustainable weekly loop: 1 specific pain-point hook → 1 short screen demo → 1 clean link.',
+        deepExplanation: [
+          'Chasing viral dancing trends burns creators out in 3 weeks and brings broke, irrelevant viewers anyway. High-converting micro-asset distribution relies on targeted intent: small 300–2,000-view demos watched by people experiencing that exact problem right now.',
+          'A single clear 20-second screen recording showing a real before/after paycheck or debt calculation converts at 2–5%—you only need 15–25 sales a month to hit meaningful extra income.',
+        ],
+        workedExample: {
+          label: 'Example: Repeatable Weekly Zero-Burnout Cadence',
+          breakdown: [
+            '2 short screen demos/week (TikTok/Reels/Shorts): "Can I afford $180 sneakers? Watch what it does to my payday date."',
+            '1 helpful breakdown post/week (Reddit/X): Share real math + free tool link, zero hard spam.',
+            'Even 800 targeted clicks/month × 2.5% conversion = 20 sales/mo with zero ad spend.',
+          ],
+        },
+        howToExecute: [
+          'Open your product/free cockpit on your phone or desktop and record 1 real scenario (no fluff intro).',
+          'Start every clip with the specific pain or number in the first 2 seconds ("If your checking hits $0 4 days before payday...").',
+          'Point viewers to one obvious link (your free tool first, with paid upgrades cleanly visible inside).',
+        ],
+        watchOutFor:
+          'Posting twice, seeing 240 views, and quitting before iterating hooks 10 times.',
         operatorMath:
           '2 short demos/week × 400 targeted views × 2.5% click → 20 buyers/month without dancing on camera.',
         syncTarget: 'Paycheck Cockpit Demo Loop',
@@ -349,16 +604,40 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
     code: 'Track 04',
     title: 'Turning Surplus Into Wealth (Allocation)',
     goal: 'Stop lifestyle creep the moment extra money hits your bank and route every dollar cleanly.',
+    whyThisMatters:
+      'Making an extra $500–$1,000/mo means nothing if it silently vanishes into DoorDash, nicer subscriptions, or surprise taxes next spring. Track 04 wires every net dollar from Lanes A–D straight back into your XeloFlow Debt Kill-Switch, Tax/Emergency Buffer, and long-term Investing engine.',
     targetOutcome: 'Zero Lifestyle Creep + Faster Debt-Free Date',
+    recommendedLanes: [
+      { id: 'lane-d', label: 'Track D: Market Risk Discipline' },
+    ],
     modules: [
       {
         id: 't4-m1',
         number: '13',
         title: 'The 50 / 30 / 20 Surplus Rule',
         summary:
-          'Treat side income differently from regular rent/bill paychecks. Split every net surplus payout 50% to High-APR Debt or Emergency Buffer, 30% to Assets/Tax Reserve, and 20% Guilt-Free Reward.',
+          'Treat side income differently from regular rent/bill paychecks. Split every net surplus payout 50% to High-APR Debt or Emergency Buffer, 30% to Investing/Sinking Growth, and 20% Guilt-Free Reward.',
+        deepExplanation: [
+          'Regular paycheck splits first have to cover rent, utilities, and debt minimums. Side-income payouts are pure surplus on top of survival—meaning every dollar has maximum wealth-building leverage if you pre-assign it before it hits everyday checking.',
+          'Why include a 20% Guilt-Free Reward? Because 100% austerity breaks willpower within 60 days. Letting yourself enjoy 20% keeps you motivated while 80% silently transforms your net worth.',
+        ],
+        workedExample: {
+          label: 'Example: Routing a +$500 Net Surplus Payout (After Tax Hold)',
+          breakdown: [
+            '50% ($250) → Extra payment straight onto highest-APR card (or Emergency Buffer until 1 month saved).',
+            '30% ($150) → Long-term Index/ETF investing or Sinking Fund (reinvesting into tools/business reserves).',
+            '20% ($100) → Guilt-Free Fun reward (dinner, gear, guilt-free spend with zero budget shame).',
+          ],
+        },
+        howToExecute: [
+          'Wait until payouts hit your bank, slice 25% taxes first (Module 14), then split the net amount 50 / 30 / 20.',
+          'Update XeloFlow’s "Extra Debt/Month" slider with that 50% allocation to watch your Debt-Free Date pull closer.',
+          'Log each payout inside your Payday Transfer Checklist so nothing stays idle in checking.',
+        ],
+        watchOutFor:
+          'Letting side payouts sit mixed inside your main checking account—within 10 days it feels like normal spending cash and disappears.',
         operatorMath:
-          'On +$500 net surplus: $250 Debt/Buffer + $150 Investing/Tax + $100 Guilt-Free Reward.',
+          'On +$500 net surplus: $250 Debt/Buffer + $150 Investing/Growth + $100 Guilt-Free Reward.',
         syncTarget: 'XeloFlow Auto-Split Sliders',
         tasks: [
           { id: 'm13-t1', label: 'Apply the 50/30/20 rule to your next side payout instead of mixing it into checking.' },
@@ -371,6 +650,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Building the Tax & Buffer Wall',
         summary:
           'Freelance and digital sales do not withhold taxes automatically. Separate 20–25% of every net payout into a dedicated tax/sinking sub-account so April never wipes out your progress.',
+        deepExplanation: [
+          'Many side-earners look profitable all year until tax filing triggers a $2,500 surprise bill—forcing them to put taxes right back onto a 22% APR credit card. Moving taxes out first turns tax season into a non-event.',
+          'Pairing that tax vault with at least 1 month of bare-bones survival runway (checked in XeloFlow Pro Tool #5) removes paycheck panic so you make calm business and trading decisions.',
+        ],
+        workedExample: {
+          label: 'Example: Protecting $800/mo Side Income',
+          breakdown: [
+            'Every $800 payout → Immediately transfer $200 (25%) into separate "Taxes Vault" HYSA.',
+            'Build "Emergency Runway" to cover 4–6 weeks of bare survival bills (rent + utilities + food + minimums).',
+            'Once 4–6 weeks runway + Tax Vault are green, accelerate debt aggressively with confidence.',
+          ],
+        },
+        howToExecute: [
+          'Create a separate savings pocket/vault solely named "Taxes & Buffer" (out of sight from debit card spending).',
+          'Move 20–25% of every freelance/Gumroad/e-com net profit on payout day.',
+          'Check your survival weeks in XeloFlow Pro Tool #5 (Emergency Runway Countdown).',
+        ],
+        watchOutFor:
+          '"Borrowing" from your tax vault for an e-com ad test or crypto dip—treat tax money as cash that already belongs to someone else.',
         operatorMath:
           '25% Tax Reserve + 1-Month Survival Runway = Stress-free self-employment cashflow.',
         syncTarget: 'XeloFlow Pro Tool #2 & #5',
@@ -385,6 +683,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'Debt-Free to Investing Transition',
         summary:
           'Know exactly when to shift gears inside XeloFlow: Payoff Sprint (55% Debt) while high-APR balances exist → Balanced Reset (20/20/20/40) → Wealth Builder (45% Investing) once high-APR debt hits $0.',
+        deepExplanation: [
+          'Without clear phase triggers, people either stay stuck in endless deprivation even after debts are gone, or switch to lifestyle upgrades too early while 20% APR balances linger.',
+          'Having 3 named allocation gears turns wealth building into a predictable staircase: every dollar formerly going to credit card minimums redirects into compounding assets the very next paycheck.',
+        ],
+        workedExample: {
+          label: 'Example: The Gear-Shift Timeline',
+          breakdown: [
+            'Gear 1 — Payoff Sprint (55% Extra Debt): Active whenever any debt >10% APR exists or runway < 4 weeks.',
+            'Gear 2 — Balanced Reset (20/20/20/40): High-APR debt gone; only low-APR (<7%) car/student loans remain.',
+            'Gear 3 — Wealth Builder (45% Investing): Consumer debt = $0, 3-month runway full → build automated asset wealth.',
+          ],
+        },
+        howToExecute: [
+          'Write down your exact dollar trigger for switching from Payoff Sprint to Balanced Reset / Wealth Builder.',
+          'When you pay off your final high-APR card, keep the SAME total monthly outflow—just point that transfer into your brokerage/index account instead of the bank.',
+          'Click the Wealth Builder preset inside XeloFlow to lock your new ratios.',
+        ],
+        watchOutFor:
+          'Paying off a $300/mo debt and immediately financing a $450/mo car upgrade the following month.',
         operatorMath:
           'High-APR (>10%) = Payoff Sprint | Mid-APR + Thin Buffer = Balanced Reset | Debt-Free = Wealth Builder.',
         syncTarget: 'XeloFlow 1-Click Split Presets',
@@ -399,6 +716,25 @@ export const BLUEPRINT_TRACKS: BlueprintTrack[] = [
         title: 'The Quarterly Reset Audit',
         summary:
           'Every 90 days, spend 15 minutes dropping dead side experiments, doubling down on the single lane that actually paid out, and archiving a clean snapshot to Google Sheets & Calendar.',
+        deepExplanation: [
+          'Most people stay busy across 4 half-started side ideas for a year instead of checking the numbers every 90 days and killing whatever didn’t produce net cash.',
+          'A 15-minute Quarterly Audit forces honesty: look at real net dollars earned per hour spent across your chosen lanes, drop the bottom 80% noise, double down on what paid out, and archive a clean financial snapshot.',
+        ],
+        workedExample: {
+          label: 'Example: 15-Minute Quarterly Audit Checklist',
+          breakdown: [
+            'Minutes 1–5: Sum total net profit earned per lane over 90 days ÷ hours spent.',
+            'Minutes 6–10: Kill/pause zero-ROI experiments; keep the 1–2 channels with real buyer pull.',
+            'Minutes 11–15: Hit "Copy Snapshot for Sheets" or "Download Full .csv" inside XeloFlow to archive Q1 → set next Q2 calendar reminder.',
+          ],
+        },
+        howToExecute: [
+          'Open XeloFlow → Share & Export → click "Copy Snapshot for Sheets" or download full .csv into your archive sheet.',
+          'Compare today’s Total Debt, Emergency Buffer, and Monthly Safe-to-Spend against 90 days ago.',
+          'Schedule your next 90-day review event using Payday .ics / Google Calendar quick-add.',
+        ],
+        watchOutFor:
+          'Switching to a shiny new lane every 11 days because you never tracked a 90-day iteration cycle.',
         operatorMath:
           '15 min/quarter: Keep top 1–2 cashflow channels, kill zero-ROI busywork, export CSV snapshot.',
         syncTarget: 'Sheets Bridge & .ics Calendar',
