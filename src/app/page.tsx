@@ -269,7 +269,7 @@ export default function XeloFlowInteractiveGuidePage() {
                   Unlock All 4 Tracks, Lanes A–D &amp; Calculators
                 </h2>
                 <p className="mt-2 max-w-md text-xs leading-relaxed text-[#5C5852] dark:text-[#B9B2A8] sm:text-sm">
-                  The Lane Matrix overview is free to preview. Enter your $39 Guide (or $49 Bundle) Gumroad license key to unlock every module, script vault, and interactive calculator.
+                  The Lane Matrix overview is free to preview. Enter your $39 Guide (or $59 Bundle) Gumroad license key to unlock every module, script vault, and interactive calculator.
                 </p>
 
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
